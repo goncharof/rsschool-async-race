@@ -103,11 +103,12 @@ export async function stopEngine(
 }
 
 export async function driveEngine(
-  id: number
+  id: number,
+  signal?: AbortSignal
 ): Promise<{ success: boolean }> {
   const { data } = await request<{ success: boolean }>(
     `/engine?id=${id}&status=drive`,
-    { method: 'PATCH' }
+    { method: 'PATCH', signal }
   );
   return data;
 }

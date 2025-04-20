@@ -77,6 +77,7 @@ export function renderGarage(): void {
   if (!root) return;
 
   const runningCars = new Set<number>();
+  const driveControllers = new Map<number, AbortController>();
   const limit = 7;
   let page = 1;
 
@@ -172,12 +173,15 @@ export function renderGarage(): void {
         const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
         const id = Number(item.getAttribute('data-id'));
         if (runningCars.has(id)) return;
+        const controller = new AbortController();
+        driveControllers.set(id, controller);
+        const { velocity, distance } = await startEngine(id);
         runningCars.add(id);
         (item.querySelector('.start-btn') as HTMLButtonElement).disabled = true;
         (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = false;
-        const { velocity, distance } = await startEngine(id);
         animateCar(item, velocity, distance);
-        driveEngine(id).catch((error) => {
+        driveEngine(id, controller.signal).catch((error) => {
+          if (error.name === 'AbortError') return;
           if(error.message === "Car has been stopped suddenly. It's engine was broken down.") {
             const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
             const transform = getComputedStyle(icon).transform;
@@ -191,7 +195,9 @@ export function renderGarage(): void {
       btn.addEventListener('click', async (e) => {
         const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
         const id = Number(item.getAttribute('data-id'));
-        await stopEngine(id);
+        const ctrl = driveControllers.get(id);
+        if (ctrl) { ctrl.abort(); driveControllers.delete(id); }
+        stopEngine(id);
         runningCars.delete(id);
         (item.querySelector('.start-btn') as HTMLButtonElement).disabled = false;
         (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = true;
