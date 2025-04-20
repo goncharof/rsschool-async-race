@@ -14,6 +14,7 @@ function renderControls(initialColor: string = '#000000'): string {
       <button id="create-btn" class="btn btn-success btn-sm flex-shrink-0 me-2 text-nowrap">Create</button>
       <button id="generate-btn" class="btn btn-secondary btn-sm flex-shrink-0 text-nowrap">Generate 100</button>
       <button id="dark-toggle" class="btn btn-secondary btn-sm flex-shrink-0 text-nowrap">Dark Mode</button>
+      <button id="reset-btn" class="btn btn-warning btn-sm flex-shrink-0 text-nowrap">Reset Race</button>
     </div>`;
 }
 
@@ -99,6 +100,7 @@ export function renderGarage(): void {
   const colorInput = document.getElementById('car-color') as HTMLInputElement;
   const createBtn = document.getElementById('create-btn') as HTMLButtonElement;
   const generateBtn = document.getElementById('generate-btn') as HTMLButtonElement;
+  const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
   const preview = document.getElementById('preview')!;
 
   colorInput.addEventListener('input', () => {
@@ -116,6 +118,19 @@ export function renderGarage(): void {
     await CarGenerator.batchCreate(100);
     generateBtn.disabled = false;
     loadCars();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    driveControllers.forEach(ctrl => ctrl.abort());
+    driveControllers.clear();
+    runningCars.clear();
+    carList.querySelectorAll('.car-item').forEach(item => {
+      const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+      icon.style.transition = '';
+      icon.style.transform = '';
+      (item.querySelector('.start-btn') as HTMLButtonElement).disabled = false;
+      (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = true;
+    });
   });
 
   async function loadCars() {
