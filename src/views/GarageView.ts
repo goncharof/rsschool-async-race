@@ -126,6 +126,22 @@ export function renderGarage(): void {
     }
   }
 
+  function reset() {
+    driveControllers.forEach(ctrl => ctrl.abort());
+    driveControllers.clear();
+    runningCars.clear();
+    raceEnded = false;
+    raceResultEl.textContent = '';
+    raceAllBtn.disabled = false;
+    resetBtn.disabled = true;
+    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
+      const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+      icon.style.transition = '';
+      icon.style.transform = '';
+      setCarButtons(item, false);
+    });
+  }
+
   root.innerHTML = `
     ${pageHeader('Garage')}
     ${renderControls()}
@@ -177,22 +193,11 @@ export function renderGarage(): void {
 
   resetBtn.disabled = true;
   resetBtn.addEventListener('click', () => {
-    driveControllers.forEach(ctrl => ctrl.abort());
-    driveControllers.clear();
-    runningCars.clear();
-    raceEnded = false;
-    raceResultEl.textContent = '';
-    raceAllBtn.disabled = false;
-    resetBtn.disabled = true;
-    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
-      const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-      icon.style.transition = '';
-      icon.style.transform = '';
-      setCarButtons(item, false);
-    });
+    reset();
   });
 
   async function loadCars() {
+    reset();
     const { data, totalCount } = await getCars(page, limit);
     carList.innerHTML = data.map(car => renderCarItem(car)).join('');
     carList.querySelectorAll('.car-item').forEach(el => el.classList.add('fade-in'));
