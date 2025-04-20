@@ -1,4 +1,5 @@
 import { getCars, getCar, createCar, updateCar, deleteCar, startEngine, stopEngine, driveEngine } from '../api';
+import { getWinner, createWinner, updateWinner } from '../api';
 import { carIcon } from '../components/CarIcon';
 import { pageHeader } from '../components/PageHeader';
 import { CarGenerator } from '../utils/CarGenerator';
@@ -100,6 +101,7 @@ export function renderGarage(): void {
     const { velocity, distance } = await startEngine(id);
     setCarButtons(item, true);
     animateCar(item, velocity, distance);
+    
     driveEngine(id, controller.signal).catch(error => {
       if (error.name === 'AbortError') return;
       if (error.message === "Car has been stopped suddenly. It's engine was broken down.") {
@@ -108,8 +110,20 @@ export function renderGarage(): void {
         icon.style.transition = '';
         icon.style.transform = transform;
       }
-    });
+    }).finally(() => driveControllers.delete(id));
+
     return { velocity, distance, id };
+  }
+
+  async function recordWinner(id: number, time: number): Promise<void> {
+    try {
+      const existing = await getWinner(id);
+      const wins = existing.wins + 1;
+      const bestTime = Math.min(existing.time, time);
+      await updateWinner(id, { wins, time: bestTime });
+    } catch {
+      await createWinner({ id, wins: 1, time });
+    }
   }
 
   root.innerHTML = `
@@ -265,7 +279,8 @@ export function renderGarage(): void {
     (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
       const id = Number(item.getAttribute('data-id'));
       if (runningCars.has(id)) return;
-      startCar(item).then(({ velocity, distance, id }) => {
+      startCar(item)
+      .then(({ velocity, distance, id }) => {
         const timeSec = distance / (velocity * 1000);
         const iconEl = item.querySelector('.car-icon-wrapper') as HTMLElement;
         iconEl.addEventListener('transitionend', () => {
@@ -274,6 +289,7 @@ export function renderGarage(): void {
             const winner = (item.querySelector('.card-title') as HTMLElement).textContent;
             winnerText.textContent = `Winner: ${winner} in ${timeSec.toFixed(2)}s`;
             winnerPreview.classList.add('show');
+            recordWinner(id, timeSec);
           }
         }, { once: true });
       });
