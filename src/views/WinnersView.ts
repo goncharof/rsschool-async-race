@@ -79,7 +79,7 @@ export function renderWinners(): void {
     tableContainer.innerHTML = '<p>Loading winners...</p>';
     try {
       const { data: winners, totalCount } = await getWinners(page, limit, sortField, orderDir);
-      const cars = await Promise.all(winners.map(w => getCar(w.id)));
+      const cars = await Promise.all(winners.map((w) => getCar(w.id)));
 
       const rows = winners.map((w, idx) => {
         const car = cars[idx];
@@ -96,7 +96,7 @@ export function renderWinners(): void {
       }).join('');
 
       const isDarkMode = document.body.classList.contains('dark-mode');
-      const tableClass = 'table table-striped' + (isDarkMode ? ' table-dark' : '');
+      const tableClass = `table table-striped${isDarkMode ? ' table-dark' : ''}`;
       tableContainer.innerHTML = `
         <table class="${tableClass}">
           <thead>

@@ -20,7 +20,7 @@ function applyRoute(): void {
   const viewName = currentView;
   const handler = routeMap[viewName];
   if (handler) handler();
-  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach((el) => el.classList.remove('active'));
   const activeLink = document.getElementById(`nav-${viewName}`);
   activeLink?.classList.add('active');
 }

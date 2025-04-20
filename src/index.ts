@@ -25,8 +25,8 @@ function setupNav(): void {
   `;
 
   document.getElementById('nav-container')!.insertAdjacentHTML('afterbegin', navHtml);
-  document.getElementById('nav-garage')!.addEventListener('click', e => { e.preventDefault(); navigate('garage'); });
-  document.getElementById('nav-winners')!.addEventListener('click', e => { e.preventDefault(); navigate('winners'); });
+  document.getElementById('nav-garage')!.addEventListener('click', (e) => { e.preventDefault(); navigate('garage'); });
+  document.getElementById('nav-winners')!.addEventListener('click', (e) => { e.preventDefault(); navigate('winners'); });
   const darkToggle = document.getElementById('dark-toggle') as HTMLButtonElement;
   const isDark = sessionStorage.getItem('dark') === 'true';
   if (isDark) {

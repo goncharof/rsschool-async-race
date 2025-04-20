@@ -1,5 +1,7 @@
-import { getCars, getCar, createCar, updateCar, deleteCar, startEngine, stopEngine, driveEngine } from '../api';
-import { getWinner, createWinner, updateWinner } from '../api';
+import {
+  getCars, getCar, createCar, updateCar, deleteCar, startEngine, stopEngine, driveEngine,
+  getWinner, createWinner, updateWinner,
+} from '../api';
 import { carIcon } from '../components/CarIcon';
 import { pageHeader } from '../components/PageHeader';
 import { CarGenerator } from '../utils/CarGenerator';
@@ -80,12 +82,12 @@ function animateCar(item: HTMLElement, velocity: number, distance: number): void
 
 function setCarButtons(item: HTMLElement, isRunning: boolean): void {
   const startBtn = item.querySelector('.start-btn') as HTMLButtonElement;
-  const stopBtn  = item.querySelector('.stop-btn')  as HTMLButtonElement;
-  const editBtn  = item.querySelector('.edit-btn')  as HTMLButtonElement;
+  const stopBtn = item.querySelector('.stop-btn') as HTMLButtonElement;
+  const editBtn = item.querySelector('.edit-btn') as HTMLButtonElement;
   const deleteBtn = item.querySelector('.delete-btn') as HTMLButtonElement;
   startBtn.disabled = isRunning;
-  stopBtn.disabled  = !isRunning;
-  editBtn.disabled  = isRunning;
+  stopBtn.disabled = !isRunning;
+  editBtn.disabled = isRunning;
   deleteBtn.disabled = isRunning;
 }
 
@@ -101,19 +103,19 @@ export function renderGarage(): void {
 
   async function startCar(item: HTMLElement): Promise<{velocity: number; distance: number; id: number}> {
     const id = Number(item.getAttribute('data-id'));
-    if (runningCars.has(id)) return {velocity: 0, distance: 0, id};
+    if (runningCars.has(id)) return { velocity: 0, distance: 0, id };
     const controller = new AbortController();
     driveControllers.set(id, controller);
     runningCars.add(id);
     const { velocity, distance } = await startEngine(id);
     setCarButtons(item, true);
     animateCar(item, velocity, distance);
-    
-    driveEngine(id, controller.signal).catch(error => {
+
+    driveEngine(id, controller.signal).catch((error) => {
       if (error.name === 'AbortError') return;
       if (error.message === "Car has been stopped suddenly. It's engine was broken down.") {
         const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-        const transform = getComputedStyle(icon).transform;
+        const { transform } = getComputedStyle(icon);
         icon.style.transition = '';
         icon.style.transform = transform;
       }
@@ -134,14 +136,14 @@ export function renderGarage(): void {
   }
 
   function reset() {
-    driveControllers.forEach(ctrl => ctrl.abort());
+    driveControllers.forEach((ctrl) => ctrl.abort());
     driveControllers.clear();
     runningCars.clear();
     raceEnded = false;
     raceResultEl.textContent = '';
     raceAllBtn.disabled = false;
     resetBtn.disabled = true;
-    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
+    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach((item) => {
       const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
       if (!icon) return;
 
@@ -214,13 +216,13 @@ export function renderGarage(): void {
   async function loadCars() {
     reset();
     const { data, totalCount } = await getCars(page, limit);
-    carList.innerHTML = data.map(car => renderCarItem(car)).join('');
-    carList.querySelectorAll('.car-item').forEach(el => el.classList.add('fade-in'));
+    carList.innerHTML = data.map((car) => renderCarItem(car)).join('');
+    carList.querySelectorAll('.car-item').forEach((el) => el.classList.add('fade-in'));
     pageNum.textContent = `#${page}`;
     prevBtn.disabled = page === 1;
     nextBtn.disabled = totalCount !== undefined ? page * limit >= totalCount : false;
 
-    carList.querySelectorAll('.delete-btn').forEach(btn => {
+    carList.querySelectorAll('.delete-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const id = Number((e.currentTarget as HTMLElement).closest('.car-item')!.getAttribute('data-id'));
         const card = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
@@ -232,7 +234,7 @@ export function renderGarage(): void {
       });
     });
 
-    carList.querySelectorAll('.edit-btn').forEach(btn => {
+    carList.querySelectorAll('.edit-btn').forEach((btn) => {
       btn.addEventListener('click', async (e) => {
         const li = (e.currentTarget as HTMLElement).closest('.car-item')!;
         const id = Number(li.getAttribute('data-id'));
@@ -254,12 +256,12 @@ export function renderGarage(): void {
       });
     });
 
-    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
+    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach((item) => {
       const id = Number(item.getAttribute('data-id'));
       setCarButtons(item, runningCars.has(id));
     });
 
-    carList.querySelectorAll('.start-btn').forEach(btn => {
+    carList.querySelectorAll('.start-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
         startCar(item).catch(() => {});
@@ -267,7 +269,7 @@ export function renderGarage(): void {
         resetBtn.disabled = false;
       });
     });
-    carList.querySelectorAll('.stop-btn').forEach(btn => {
+    carList.querySelectorAll('.stop-btn').forEach((btn) => {
       btn.addEventListener('click', async (e) => {
         const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
         const id = Number(item.getAttribute('data-id'));
@@ -287,12 +289,8 @@ export function renderGarage(): void {
     });
   }
 
-  nameInput.addEventListener('input', () =>
-    sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value }))
-  );
-  colorInput.addEventListener('input', () =>
-    sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value }))
-  );
+  nameInput.addEventListener('input', () => sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value })));
+  colorInput.addEventListener('input', () => sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value })));
 
   prevBtn.addEventListener('click', () => {
     if (page > 1) { page--; loadCars(); }
@@ -310,7 +308,7 @@ export function renderGarage(): void {
     raceAllBtn.disabled = true;
 
     const items = Array.from(carList.querySelectorAll('.car-item')) as HTMLElement[];
-    const startPromises = items.map(item => {
+    const startPromises = items.map((item) => {
       const id = Number(item.getAttribute('data-id'));
       if (runningCars.has(id)) return Promise.resolve({ velocity: 0, distance: 0, id });
       return startCar(item).then(({ velocity, distance, id }) => {

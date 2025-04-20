@@ -19,7 +19,7 @@ export interface Winner {
 
 async function request<T>(
   path: string,
-  options?: RequestInit
+  options?: RequestInit,
 ): Promise<{ data: T ; headers: Headers }> {
   const res = await fetch(`${BASE_URL}${path}`, options);
   if (!res.ok) {
@@ -32,7 +32,7 @@ async function request<T>(
 // Garage API
 export async function getCars(
   page?: number,
-  limit?: number
+  limit?: number,
 ): Promise<{ data: Car[]; totalCount?: number }> {
   const params = new URLSearchParams();
   if (page !== undefined) params.append('_page', page.toString());
@@ -49,7 +49,7 @@ export async function getCar(id: number): Promise<Car> {
 }
 
 export async function createCar(
-  car: Omit<Car, 'id'>
+  car: Omit<Car, 'id'>,
 ): Promise<Car> {
   const { data } = await request<Car>(
     '/garage',
@@ -57,14 +57,14 @@ export async function createCar(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(car),
-    }
+    },
   );
   return data;
 }
 
 export async function updateCar(
   id: number,
-  car: Omit<Car, 'id'>
+  car: Omit<Car, 'id'>,
 ): Promise<Car> {
   const { data } = await request<Car>(
     `/garage/${id}`,
@@ -72,7 +72,7 @@ export async function updateCar(
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(car),
-    }
+    },
   );
   return data;
 }
@@ -80,38 +80,38 @@ export async function updateCar(
 export async function deleteCar(id: number): Promise<void> {
   await Promise.allSettled([
     deleteWinner(id),
-    request<{}>(`/garage/${id}`, { method: 'DELETE' })
+    request<{}>(`/garage/${id}`, { method: 'DELETE' }),
   ]);
 }
 
 // Engine API
 export async function startEngine(
-  id: number
+  id: number,
 ): Promise<EngineResponse> {
   const { data } = await request<EngineResponse>(
     `/engine?id=${id}&status=started`,
-    { method: 'PATCH' }
+    { method: 'PATCH' },
   );
   return data;
 }
 
 export async function stopEngine(
-  id: number
+  id: number,
 ): Promise<EngineResponse> {
   const { data } = await request<EngineResponse>(
     `/engine?id=${id}&status=stopped`,
-    { method: 'PATCH' }
+    { method: 'PATCH' },
   );
   return data;
 }
 
 export async function driveEngine(
   id: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<{ success: boolean }> {
   const { data } = await request<{ success: boolean }>(
     `/engine?id=${id}&status=drive`,
-    { method: 'PATCH', signal }
+    { method: 'PATCH', signal },
   );
   return data;
 }
@@ -121,7 +121,7 @@ export async function getWinners(
   page?: number,
   limit?: number,
   sort?: 'id' | 'wins' | 'time',
-  order?: 'ASC' | 'DESC'
+  order?: 'ASC' | 'DESC',
 ): Promise<{ data: Winner[]; totalCount?: number }> {
   const params = new URLSearchParams();
   if (page !== undefined) params.append('_page', page.toString());
@@ -144,7 +144,7 @@ export async function getWinner(id: number): Promise<Winner> {
 }
 
 export async function createWinner(
-  winner: Omit<Winner, 'id'> & { id: number }
+  winner: Omit<Winner, 'id'> & { id: number },
 ): Promise<Winner> {
   const { data } = await request<Winner>(
     '/winners',
@@ -152,14 +152,14 @@ export async function createWinner(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(winner),
-    }
+    },
   );
   return data;
 }
 
 export async function updateWinner(
   id: number,
-  winner: Omit<Partial<Winner>, 'id'>
+  winner: Omit<Partial<Winner>, 'id'>,
 ): Promise<Winner> {
   const { data } = await request<Winner>(
     `/winners/${id}`,
@@ -167,7 +167,7 @@ export async function updateWinner(
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(winner),
-    }
+    },
   );
   return data;
 }

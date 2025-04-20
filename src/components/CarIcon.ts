@@ -7,7 +7,7 @@
 export function carIcon(
   color: string,
   width: number = 64,
-  height: number = 32
+  height: number = 32,
 ): string {
   return `
     <svg width="${width}" height="${height}" viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg" style="margin-right:8px;">
