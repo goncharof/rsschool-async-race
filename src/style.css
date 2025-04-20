@@ -79,3 +79,28 @@
   vertical-align: middle;
   margin-right: 54px;
 }
+
+.winner-preview {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #fff;
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  z-index: 1050;
+  display: none;
+}
+.winner-preview.show {
+  display: flex;
+  flex-direction: column;
+}
+.winner-preview .close-btn {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #ccc;
+  background-color: #f8f9fa;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}

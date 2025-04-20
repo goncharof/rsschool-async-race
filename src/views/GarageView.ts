@@ -15,6 +15,8 @@ function renderControls(initialColor: string = '#000000'): string {
       <button id="generate-btn" class="btn btn-secondary btn-sm flex-shrink-0 text-nowrap">Generate 100</button>
       <button id="dark-toggle" class="btn btn-secondary btn-sm flex-shrink-0 text-nowrap">Dark Mode</button>
       <button id="reset-btn" class="btn btn-warning btn-sm flex-shrink-0 text-nowrap">Reset Race</button>
+      <button id="race-all-btn" class="btn btn-info btn-sm flex-shrink-0 text-nowrap">Race All</button>
+      <span id="race-result" class="badge bg-success text-white ms-3"></span>
     </div>`;
 }
 
@@ -66,7 +68,6 @@ function animateCar(item: HTMLElement, velocity: number, distance: number): void
   if (!icon) return;
   const iconRect = icon.getBoundingClientRect();
   const containerRect = item.getBoundingClientRect();
-  // move to the right inner edge of the card container
   const dx = containerRect.right - iconRect.left - iconRect.width;
   const durationMs = distance / velocity;
   icon.style.transition = `transform ${durationMs}ms linear`;
@@ -86,15 +87,41 @@ export function renderGarage(): void {
 
   const runningCars = new Set<number>();
   const driveControllers = new Map<number, AbortController>();
+  let raceEnded = false;
   const limit = 7;
   let page = 1;
+
+  async function startCar(item: HTMLElement): Promise<{velocity: number; distance: number; id: number}> {
+    const id = Number(item.getAttribute('data-id'));
+    if (runningCars.has(id)) return {velocity: 0, distance: 0, id};
+    const controller = new AbortController();
+    driveControllers.set(id, controller);
+    runningCars.add(id);
+    const { velocity, distance } = await startEngine(id);
+    setCarButtons(item, true);
+    animateCar(item, velocity, distance);
+    driveEngine(id, controller.signal).catch(error => {
+      if (error.name === 'AbortError') return;
+      if (error.message === "Car has been stopped suddenly. It's engine was broken down.") {
+        const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+        const transform = getComputedStyle(icon).transform;
+        icon.style.transition = '';
+        icon.style.transform = transform;
+      }
+    });
+    return { velocity, distance, id };
+  }
 
   root.innerHTML = `
     ${pageHeader('Garage')}
     ${renderControls()}
-    <div id="garage-container" class="border rounded p-3 mb-4 bg-white">
-      <div id="car-list" class="car-grid mb-3"></div>
+    <div id='garage-container' class='border rounded p-3 mb-4 bg-white'>
+      <div id='car-list' class='car-grid mb-3'></div>
       ${renderPagination(page)}
+    </div>
+    <div id="winner-preview" class="winner-preview">
+      <div id="winner-text"></div>
+      <button class="close-btn">OK</button>
     </div>
   `;
 
@@ -108,7 +135,14 @@ export function renderGarage(): void {
   const createBtn = document.getElementById('create-btn') as HTMLButtonElement;
   const generateBtn = document.getElementById('generate-btn') as HTMLButtonElement;
   const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
+  const raceAllBtn = document.getElementById('race-all-btn') as HTMLButtonElement;
+  const raceResultEl = document.getElementById('race-result') as HTMLElement;
   const preview = document.getElementById('preview')!;
+
+  const winnerPreview = document.getElementById('winner-preview') as HTMLElement;
+  const winnerText = document.getElementById('winner-text') as HTMLElement;
+  const closeBtn = winnerPreview.querySelector('.close-btn') as HTMLElement;
+  closeBtn.addEventListener('click', () => winnerPreview.classList.remove('show'));
 
   colorInput.addEventListener('input', () => {
     preview.innerHTML = carIcon(colorInput.value);
@@ -131,6 +165,9 @@ export function renderGarage(): void {
     driveControllers.forEach(ctrl => ctrl.abort());
     driveControllers.clear();
     runningCars.clear();
+    raceEnded = false;
+    raceResultEl.textContent = '';
+    raceAllBtn.disabled = false;
     (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
       const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
       icon.style.transition = '';
@@ -187,25 +224,10 @@ export function renderGarage(): void {
     });
 
     carList.querySelectorAll('.start-btn').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
+      btn.addEventListener('click', (e) => {
         const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
-        const id = Number(item.getAttribute('data-id'));
-        if (runningCars.has(id)) return;
-        const controller = new AbortController();
-        driveControllers.set(id, controller);
-        const { velocity, distance } = await startEngine(id);
-        runningCars.add(id);
-        setCarButtons(item, true);
-        animateCar(item, velocity, distance);
-        driveEngine(id, controller.signal).catch((error) => {
-          if (error.name === 'AbortError') return;
-          if(error.message === "Car has been stopped suddenly. It's engine was broken down.") {
-            const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-            const transform = getComputedStyle(icon).transform;
-            icon.style.transition = '';
-            icon.style.transform = transform;
-          }
-        });
+        startCar(item).catch(() => {});
+        raceAllBtn.disabled = true;
       });
     });
     carList.querySelectorAll('.stop-btn').forEach(btn => {
@@ -216,6 +238,7 @@ export function renderGarage(): void {
         if (ctrl) { ctrl.abort(); driveControllers.delete(id); }
         stopEngine(id);
         runningCars.delete(id);
+        if (runningCars.size === 0) raceAllBtn.disabled = false;
         setCarButtons(item, false);
         const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
         icon.style.transition = '';
@@ -233,5 +256,27 @@ export function renderGarage(): void {
   darkToggle.addEventListener('click', () => {
     const isDark = garageContainer.classList.toggle('dark-mode');
     darkToggle.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  });
+
+  raceAllBtn.addEventListener('click', () => {
+    raceEnded = false;
+    raceResultEl.textContent = '';
+    raceAllBtn.disabled = true;
+    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
+      const id = Number(item.getAttribute('data-id'));
+      if (runningCars.has(id)) return;
+      startCar(item).then(({ velocity, distance, id }) => {
+        const timeSec = distance / (velocity * 1000);
+        const iconEl = item.querySelector('.car-icon-wrapper') as HTMLElement;
+        iconEl.addEventListener('transitionend', () => {
+          if (!raceEnded) {
+            raceEnded = true;
+            const winner = (item.querySelector('.card-title') as HTMLElement).textContent;
+            winnerText.textContent = `Winner: ${winner} in ${timeSec.toFixed(2)}s`;
+            winnerPreview.classList.add('show');
+          }
+        }, { once: true });
+      });
+    });
   });
 }
