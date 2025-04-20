@@ -175,6 +175,7 @@ export function renderGarage(): void {
     loadCars();
   });
 
+  resetBtn.disabled = true;
   resetBtn.addEventListener('click', () => {
     driveControllers.forEach(ctrl => ctrl.abort());
     driveControllers.clear();
@@ -182,6 +183,7 @@ export function renderGarage(): void {
     raceEnded = false;
     raceResultEl.textContent = '';
     raceAllBtn.disabled = false;
+    resetBtn.disabled = true;
     (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
       const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
       icon.style.transition = '';
@@ -242,6 +244,7 @@ export function renderGarage(): void {
         const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
         startCar(item).catch(() => {});
         raceAllBtn.disabled = true;
+        resetBtn.disabled = false;
       });
     });
     carList.querySelectorAll('.stop-btn').forEach(btn => {
@@ -276,11 +279,12 @@ export function renderGarage(): void {
     raceEnded = false;
     raceResultEl.textContent = '';
     raceAllBtn.disabled = true;
-    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
+
+    const items = Array.from(carList.querySelectorAll('.car-item')) as HTMLElement[];
+    const startPromises = items.map(item => {
       const id = Number(item.getAttribute('data-id'));
-      if (runningCars.has(id)) return;
-      startCar(item)
-      .then(({ velocity, distance, id }) => {
+      if (runningCars.has(id)) return Promise.resolve({ velocity: 0, distance: 0, id });
+      return startCar(item).then(({ velocity, distance, id }) => {
         const timeSec = distance / (velocity * 1000);
         const iconEl = item.querySelector('.car-icon-wrapper') as HTMLElement;
         iconEl.addEventListener('transitionend', () => {
@@ -292,7 +296,11 @@ export function renderGarage(): void {
             recordWinner(id, timeSec);
           }
         }, { once: true });
+        return { velocity, distance, id };
       });
+    });
+    Promise.all(startPromises).then(() => {
+      resetBtn.disabled = false;
     });
   });
 }
