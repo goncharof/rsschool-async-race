@@ -4,6 +4,11 @@ import { carIcon } from '../components/CarIcon';
 import { pageHeader } from '../components/PageHeader';
 import { CarGenerator } from '../utils/CarGenerator';
 
+const PAGE_KEY = 'garagePage';
+const FORM_KEY = 'garageForm';
+const DARK_KEY = 'garageDarkMode';
+interface GarageFormState { name?: string; color?: string; }
+
 type Car = { id: number; name: string; color: string };
 
 function renderControls(initialColor: string = '#000000'): string {
@@ -90,7 +95,7 @@ export function renderGarage(): void {
   const driveControllers = new Map<number, AbortController>();
   let raceEnded = false;
   const limit = 7;
-  let page = 1;
+  let page = Number(sessionStorage.getItem(PAGE_KEY) || '1');
 
   async function startCar(item: HTMLElement): Promise<{velocity: number; distance: number; id: number}> {
     const id = Number(item.getAttribute('data-id'));
@@ -161,13 +166,17 @@ export function renderGarage(): void {
   const pageNum = document.getElementById('page-num')!;
 
   const nameInput = document.getElementById('car-name') as HTMLInputElement;
+  const savedForm: GarageFormState = JSON.parse(sessionStorage.getItem(FORM_KEY) || '{}');
+  nameInput.value = savedForm.name || '';
   const colorInput = document.getElementById('car-color') as HTMLInputElement;
+  colorInput.value = savedForm.color || colorInput.value;
   const createBtn = document.getElementById('create-btn') as HTMLButtonElement;
   const generateBtn = document.getElementById('generate-btn') as HTMLButtonElement;
   const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
   const raceAllBtn = document.getElementById('race-all-btn') as HTMLButtonElement;
   const raceResultEl = document.getElementById('race-result') as HTMLElement;
   const preview = document.getElementById('preview')!;
+  preview.innerHTML = carIcon(colorInput.value);
 
   const winnerPreview = document.getElementById('winner-preview') as HTMLElement;
   const winnerText = document.getElementById('winner-text') as HTMLElement;
@@ -180,11 +189,13 @@ export function renderGarage(): void {
 
   createBtn.addEventListener('click', async () => {
     if (!nameInput.value) return;
+    reset();
     await createCar({ name: nameInput.value, color: colorInput.value });
     loadCars();
   });
 
   generateBtn.addEventListener('click', async () => {
+    reset();
     generateBtn.disabled = true;
     await CarGenerator.batchCreate(100);
     generateBtn.disabled = false;
@@ -269,15 +280,34 @@ export function renderGarage(): void {
     });
   }
 
-  prevBtn.addEventListener('click', () => { if (page > 1) { page--; loadCars(); } });
-  nextBtn.addEventListener('click', () => { page++; loadCars(); });
+  nameInput.addEventListener('input', () =>
+    sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value }))
+  );
+  colorInput.addEventListener('input', () =>
+    sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value }))
+  );
+
+  prevBtn.addEventListener('click', () => {
+    if (page > 1) { page--; loadCars(); }
+    sessionStorage.setItem(PAGE_KEY, page.toString());
+  });
+  nextBtn.addEventListener('click', () => {
+    page++; loadCars();
+    sessionStorage.setItem(PAGE_KEY, page.toString());
+  });
   loadCars();
 
   const darkToggle = document.getElementById('dark-toggle') as HTMLButtonElement;
   const garageContainer = document.getElementById('garage-container') as HTMLElement;
+  // restore dark mode state
+  if (sessionStorage.getItem(DARK_KEY) === 'true') {
+    garageContainer.classList.add('dark-mode');
+    darkToggle.textContent = 'Light Mode';
+  }
   darkToggle.addEventListener('click', () => {
     const isDark = garageContainer.classList.toggle('dark-mode');
     darkToggle.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    sessionStorage.setItem(DARK_KEY, isDark.toString());
   });
 
   raceAllBtn.addEventListener('click', () => {
