@@ -1,4 +1,4 @@
-import { getCars, getCar, createCar, updateCar, deleteCar } from '../api';
+import { getCars, getCar, createCar, updateCar, deleteCar, startEngine, stopEngine, driveEngine } from '../api';
 import { carIcon } from '../components/CarIcon';
 import { pageHeader } from '../components/PageHeader';
 import { CarGenerator } from '../utils/CarGenerator';
@@ -31,12 +31,15 @@ function renderCarItem(car: Car): string {
     <div class="card car-item border p-3 mb-4 bg-light" data-id="${car.id}">
       <div class="card-body d-flex flex-column align-items-start text-start">
         <h5 class="card-title">${car.name}</h5>
-        <div class="mb-2">${carIcon(car.color)}</div>
+        <div class="mb-2 car-icon-wrapper">${carIcon(car.color)}</div>
         <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-success start-btn">Start</button>
+          <button class="btn btn-sm btn-secondary stop-btn">Stop</button>
           <button class="btn btn-sm btn-primary edit-btn">Edit</button>
           <button class="btn btn-sm btn-danger delete-btn">Delete</button>
         </div>
       </div>
+      <div class="finish-flag" id="finish-${car.id}"></div>
     </div>`;
 }
 
@@ -55,6 +58,18 @@ function renderEditDialog(car: Car): string {
         <button id="cancel-${car.id}" class="btn btn-sm btn-secondary">Cancel</button>
       </div>
     </div>`;
+}
+
+function animateCar(item: HTMLElement, velocity: number, distance: number): void {
+  const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+  const finish = item.querySelector('.finish-flag') as HTMLElement;
+  if (!icon || !finish) return;
+  const iconRect = icon.getBoundingClientRect();
+  const finishRect = finish.getBoundingClientRect();
+  const dx = finishRect.left - iconRect.left - iconRect.width;
+  const durationMs = distance / velocity;
+  icon.style.transition = `transform ${durationMs}ms linear`;
+  icon.style.transform = `translateX(${dx}px)`;
 }
 
 export function renderGarage(): void {
@@ -142,13 +157,28 @@ export function renderGarage(): void {
         cancelBtn.addEventListener('click', () => loadCars());
       });
     });
+
+    carList.querySelectorAll('.start-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
+        const id = Number(item.getAttribute('data-id'));
+        const { velocity, distance } = await startEngine(id);
+        animateCar(item, velocity, distance);
+        // await driveEngine(id);
+      });
+    });
+    carList.querySelectorAll('.stop-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const id = Number((e.currentTarget as HTMLElement).closest('.car-item')!.getAttribute('data-id'));
+        await stopEngine(id);
+      });
+    });
   }
 
   prevBtn.addEventListener('click', () => { if (page > 1) { page--; loadCars(); } });
   nextBtn.addEventListener('click', () => { page++; loadCars(); });
   loadCars();
 
-  // Dark mode toggle
   const darkToggle = document.getElementById('dark-toggle') as HTMLButtonElement;
   const garageContainer = document.getElementById('garage-container') as HTMLElement;
   darkToggle.addEventListener('click', () => {
