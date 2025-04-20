@@ -81,8 +81,12 @@ function animateCar(item: HTMLElement, velocity: number, distance: number): void
 function setCarButtons(item: HTMLElement, isRunning: boolean): void {
   const startBtn = item.querySelector('.start-btn') as HTMLButtonElement;
   const stopBtn  = item.querySelector('.stop-btn')  as HTMLButtonElement;
+  const editBtn  = item.querySelector('.edit-btn')  as HTMLButtonElement;
+  const deleteBtn = item.querySelector('.delete-btn') as HTMLButtonElement;
   startBtn.disabled = isRunning;
   stopBtn.disabled  = !isRunning;
+  editBtn.disabled  = isRunning;
+  deleteBtn.disabled = isRunning;
 }
 
 export function renderGarage(): void {
@@ -139,8 +143,8 @@ export function renderGarage(): void {
     resetBtn.disabled = true;
     (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
       const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-      console.log(icon);
-      
+      if (!icon) return;
+
       icon.style.transition = '';
       icon.style.transform = '';
       setCarButtons(item, false);
@@ -271,7 +275,10 @@ export function renderGarage(): void {
         if (ctrl) { ctrl.abort(); driveControllers.delete(id); }
         stopEngine(id);
         runningCars.delete(id);
-        if (runningCars.size === 0) raceAllBtn.disabled = false;
+        if (runningCars.size === 0) {
+          raceAllBtn.disabled = false;
+          resetBtn.disabled = true;
+        }
         setCarButtons(item, false);
         const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
         icon.style.transition = '';
