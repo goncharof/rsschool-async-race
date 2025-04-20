@@ -78,7 +78,10 @@ export async function updateCar(
 }
 
 export async function deleteCar(id: number): Promise<void> {
-  await request<{}>(`/garage/${id}`, { method: 'DELETE' });
+  await Promise.all([
+    deleteWinner(id),
+    request<{}>(`/garage/${id}`, { method: 'DELETE' })
+  ]);
 }
 
 // Engine API
