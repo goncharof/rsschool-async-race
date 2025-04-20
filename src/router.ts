@@ -20,4 +20,8 @@ function applyRoute(): void {
   const viewName = hash.startsWith('#/') ? hash.slice(2) : 'garage';
   const handler = routeMap[viewName];
   if (handler) handler();
+  // highlight active nav link
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+  const activeLink = document.getElementById(`nav-${viewName}`);
+  activeLink?.classList.add('active');
 }
