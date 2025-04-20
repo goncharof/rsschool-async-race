@@ -4,23 +4,22 @@ export interface ViewsMap {
 }
 
 let routeMap: ViewsMap;
+let currentView: string = 'garage';
 
 export function initRouter(map: ViewsMap): void {
   routeMap = map;
-  window.addEventListener('hashchange', applyRoute);
   applyRoute();
 }
 
 export function navigate(view: string): void {
-  window.location.hash = `#/${view}`;
+  currentView = view;
+  applyRoute();
 }
 
 function applyRoute(): void {
-  const hash = window.location.hash;
-  const viewName = hash.startsWith('#/') ? hash.slice(2) : 'garage';
+  const viewName = currentView;
   const handler = routeMap[viewName];
   if (handler) handler();
-  // highlight active nav link
   document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
   const activeLink = document.getElementById(`nav-${viewName}`);
   activeLink?.classList.add('active');

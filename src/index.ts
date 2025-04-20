@@ -8,14 +8,14 @@ function setupNav(): void {
   const navHtml = `
     <nav class="navbar navbar-expand-lg navbar-light">
       <div class="container-fluid">
-        <a class="navbar-brand" href="#">Async Race</a>
+        <a class="navbar-brand" href="/">Async Race</a>
         <div class="d-flex align-items-center">
           <ul class="nav nav-pills">
             <li class="nav-item">
-              <a href="#/garage" id="nav-garage" class="nav-link">Garage</a>
+              <a href="/garage" id="nav-garage" class="nav-link">Garage</a>
             </li>
             <li class="nav-item">
-              <a href="#/winners" id="nav-winners" class="nav-link">Winners</a>
+              <a href="/winners" id="nav-winners" class="nav-link">Winners</a>
             </li>
           </ul>
           <button id="dark-toggle" class="btn btn-outline-secondary btn-sm ms-3">☀️</button>
@@ -25,8 +25,8 @@ function setupNav(): void {
   `;
 
   document.getElementById('nav-container')!.insertAdjacentHTML('afterbegin', navHtml);
-  document.getElementById('nav-garage')!.addEventListener('click', () => navigate('garage'));
-  document.getElementById('nav-winners')!.addEventListener('click', () => navigate('winners'));
+  document.getElementById('nav-garage')!.addEventListener('click', e => { e.preventDefault(); navigate('garage'); });
+  document.getElementById('nav-winners')!.addEventListener('click', e => { e.preventDefault(); navigate('winners'); });
   const darkToggle = document.getElementById('dark-toggle') as HTMLButtonElement;
   const isDark = sessionStorage.getItem('dark') === 'true';
   if (isDark) {
