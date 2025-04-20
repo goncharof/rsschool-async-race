@@ -73,6 +73,13 @@ function animateCar(item: HTMLElement, velocity: number, distance: number): void
   icon.style.transform = `translateX(${dx}px)`;
 }
 
+function setCarButtons(item: HTMLElement, isRunning: boolean): void {
+  const startBtn = item.querySelector('.start-btn') as HTMLButtonElement;
+  const stopBtn  = item.querySelector('.stop-btn')  as HTMLButtonElement;
+  startBtn.disabled = isRunning;
+  stopBtn.disabled  = !isRunning;
+}
+
 export function renderGarage(): void {
   const root = document.getElementById('view');
   if (!root) return;
@@ -124,12 +131,11 @@ export function renderGarage(): void {
     driveControllers.forEach(ctrl => ctrl.abort());
     driveControllers.clear();
     runningCars.clear();
-    carList.querySelectorAll('.car-item').forEach(item => {
+    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
       const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
       icon.style.transition = '';
       icon.style.transform = '';
-      (item.querySelector('.start-btn') as HTMLButtonElement).disabled = false;
-      (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = true;
+      setCarButtons(item, false);
     });
   });
 
@@ -175,12 +181,9 @@ export function renderGarage(): void {
       });
     });
 
-    carList.querySelectorAll('.car-item').forEach(item => {
+    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
       const id = Number(item.getAttribute('data-id'));
-      const startBtn = item.querySelector('.start-btn') as HTMLButtonElement;
-      const stopBtn = item.querySelector('.stop-btn') as HTMLButtonElement;
-      startBtn.disabled = runningCars.has(id);
-      stopBtn.disabled = !runningCars.has(id);
+      setCarButtons(item, runningCars.has(id));
     });
 
     carList.querySelectorAll('.start-btn').forEach(btn => {
@@ -192,8 +195,7 @@ export function renderGarage(): void {
         driveControllers.set(id, controller);
         const { velocity, distance } = await startEngine(id);
         runningCars.add(id);
-        (item.querySelector('.start-btn') as HTMLButtonElement).disabled = true;
-        (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = false;
+        setCarButtons(item, true);
         animateCar(item, velocity, distance);
         driveEngine(id, controller.signal).catch((error) => {
           if (error.name === 'AbortError') return;
@@ -214,8 +216,7 @@ export function renderGarage(): void {
         if (ctrl) { ctrl.abort(); driveControllers.delete(id); }
         stopEngine(id);
         runningCars.delete(id);
-        (item.querySelector('.start-btn') as HTMLButtonElement).disabled = false;
-        (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = true;
+        setCarButtons(item, false);
         const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
         icon.style.transition = '';
         icon.style.transform = '';
