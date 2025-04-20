@@ -15,6 +15,7 @@ module.exports = {
     'plugin:import/errors',
     'plugin:import/warnings',
     'plugin:import/typescript',
+    'plugin:prettier/recommended',
   ],
   rules: {
     'import/extensions': ['error', 'ignorePackages', {

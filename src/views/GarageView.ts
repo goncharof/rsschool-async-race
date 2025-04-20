@@ -1,18 +1,30 @@
 import {
-  getCars, getCar, createCar, updateCar, deleteCar, startEngine, stopEngine, driveEngine,
-  getWinner, createWinner, updateWinner,
-} from '../api';
-import { carIcon } from '../components/CarIcon';
-import { pageHeader } from '../components/PageHeader';
-import { CarGenerator } from '../utils/CarGenerator';
+  getCars,
+  getCar,
+  createCar,
+  updateCar,
+  deleteCar,
+  startEngine,
+  stopEngine,
+  driveEngine,
+  getWinner,
+  createWinner,
+  updateWinner,
+} from "../api";
+import { carIcon } from "../components/CarIcon";
+import { pageHeader } from "../components/PageHeader";
+import { CarGenerator } from "../utils/CarGenerator";
 
-const PAGE_KEY = 'garagePage';
-const FORM_KEY = 'garageForm';
-interface GarageFormState { name?: string; color?: string; }
+const PAGE_KEY = "garagePage";
+const FORM_KEY = "garageForm";
+interface GarageFormState {
+  name?: string;
+  color?: string;
+}
 
 type Car = { id: number; name: string; color: string };
 
-function renderControls(initialColor: string = '#000000'): string {
+function renderControls(initialColor: string = "#000000"): string {
   return `
     <div id="controls" class="d-flex justify-content-center align-items-center flex-wrap gap-2 mb-3">
       <div id="preview" class="d-inline-block ms-3 flex-shrink-0">${carIcon(initialColor)}</div>
@@ -69,8 +81,12 @@ function renderEditDialog(car: Car): string {
     </div>`;
 }
 
-function animateCar(item: HTMLElement, velocity: number, distance: number): void {
-  const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+function animateCar(
+  item: HTMLElement,
+  velocity: number,
+  distance: number,
+): void {
+  const icon = item.querySelector(".car-icon-wrapper") as HTMLElement;
   if (!icon) return;
   const iconRect = icon.getBoundingClientRect();
   const containerRect = item.getBoundingClientRect();
@@ -81,10 +97,10 @@ function animateCar(item: HTMLElement, velocity: number, distance: number): void
 }
 
 function setCarButtons(item: HTMLElement, isRunning: boolean): void {
-  const startBtn = item.querySelector('.start-btn') as HTMLButtonElement;
-  const stopBtn = item.querySelector('.stop-btn') as HTMLButtonElement;
-  const editBtn = item.querySelector('.edit-btn') as HTMLButtonElement;
-  const deleteBtn = item.querySelector('.delete-btn') as HTMLButtonElement;
+  const startBtn = item.querySelector(".start-btn") as HTMLButtonElement;
+  const stopBtn = item.querySelector(".stop-btn") as HTMLButtonElement;
+  const editBtn = item.querySelector(".edit-btn") as HTMLButtonElement;
+  const deleteBtn = item.querySelector(".delete-btn") as HTMLButtonElement;
   startBtn.disabled = isRunning;
   stopBtn.disabled = !isRunning;
   editBtn.disabled = isRunning;
@@ -92,17 +108,19 @@ function setCarButtons(item: HTMLElement, isRunning: boolean): void {
 }
 
 export function renderGarage(): void {
-  const root = document.getElementById('view');
+  const root = document.getElementById("view");
   if (!root) return;
 
   const runningCars = new Set<number>();
   const driveControllers = new Map<number, AbortController>();
   let raceEnded = false;
   const limit = 7;
-  let page = Number(sessionStorage.getItem(PAGE_KEY) || '1');
+  let page = Number(sessionStorage.getItem(PAGE_KEY) || "1");
 
-  async function startCar(item: HTMLElement): Promise<{velocity: number; distance: number; id: number}> {
-    const id = Number(item.getAttribute('data-id'));
+  async function startCar(
+    item: HTMLElement,
+  ): Promise<{ velocity: number; distance: number; id: number }> {
+    const id = Number(item.getAttribute("data-id"));
     if (runningCars.has(id)) return { velocity: 0, distance: 0, id };
     const controller = new AbortController();
     driveControllers.set(id, controller);
@@ -111,15 +129,20 @@ export function renderGarage(): void {
     setCarButtons(item, true);
     animateCar(item, velocity, distance);
 
-    driveEngine(id, controller.signal).catch((error) => {
-      if (error.name === 'AbortError') return;
-      if (error.message === "Car has been stopped suddenly. It's engine was broken down.") {
-        const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-        const { transform } = getComputedStyle(icon);
-        icon.style.transition = '';
-        icon.style.transform = transform;
-      }
-    }).finally(() => driveControllers.delete(id));
+    driveEngine(id, controller.signal)
+      .catch((error) => {
+        if (error.name === "AbortError") return;
+        if (
+          error.message ===
+          "Car has been stopped suddenly. It's engine was broken down."
+        ) {
+          const icon = item.querySelector(".car-icon-wrapper") as HTMLElement;
+          const { transform } = getComputedStyle(icon);
+          icon.style.transition = "";
+          icon.style.transform = transform;
+        }
+      })
+      .finally(() => driveControllers.delete(id));
 
     return { velocity, distance, id };
   }
@@ -140,21 +163,23 @@ export function renderGarage(): void {
     driveControllers.clear();
     runningCars.clear();
     raceEnded = false;
-    raceResultEl.textContent = '';
+    raceResultEl.textContent = "";
     raceAllBtn.disabled = false;
     resetBtn.disabled = true;
-    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach((item) => {
-      const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-      if (!icon) return;
+    (carList.querySelectorAll(".car-item") as NodeListOf<HTMLElement>).forEach(
+      (item) => {
+        const icon = item.querySelector(".car-icon-wrapper") as HTMLElement;
+        if (!icon) return;
 
-      icon.style.transition = '';
-      icon.style.transform = '';
-      setCarButtons(item, false);
-    });
+        icon.style.transition = "";
+        icon.style.transform = "";
+        setCarButtons(item, false);
+      },
+    );
   }
 
   root.innerHTML = `
-    ${pageHeader('Garage')}
+    ${pageHeader("Garage")}
     ${renderControls()}
     <div id='garage-container' class='border rounded p-3 mb-4 bg-white'>
       <div id='car-list' class='car-grid mb-3'></div>
@@ -166,41 +191,51 @@ export function renderGarage(): void {
     </div>
   `;
 
-  const carList = document.getElementById('car-list')!;
-  const prevBtn = document.getElementById('prev-page') as HTMLButtonElement;
-  const nextBtn = document.getElementById('next-page') as HTMLButtonElement;
-  const pageNum = document.getElementById('page-num')!;
+  const carList = document.getElementById("car-list")!;
+  const prevBtn = document.getElementById("prev-page") as HTMLButtonElement;
+  const nextBtn = document.getElementById("next-page") as HTMLButtonElement;
+  const pageNum = document.getElementById("page-num")!;
 
-  const nameInput = document.getElementById('car-name') as HTMLInputElement;
-  const savedForm: GarageFormState = JSON.parse(sessionStorage.getItem(FORM_KEY) || '{}');
-  nameInput.value = savedForm.name || '';
-  const colorInput = document.getElementById('car-color') as HTMLInputElement;
+  const nameInput = document.getElementById("car-name") as HTMLInputElement;
+  const savedForm: GarageFormState = JSON.parse(
+    sessionStorage.getItem(FORM_KEY) || "{}",
+  );
+  nameInput.value = savedForm.name || "";
+  const colorInput = document.getElementById("car-color") as HTMLInputElement;
   colorInput.value = savedForm.color || colorInput.value;
-  const createBtn = document.getElementById('create-btn') as HTMLButtonElement;
-  const generateBtn = document.getElementById('generate-btn') as HTMLButtonElement;
-  const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
-  const raceAllBtn = document.getElementById('race-all-btn') as HTMLButtonElement;
-  const raceResultEl = document.getElementById('race-result') as HTMLElement;
-  const preview = document.getElementById('preview')!;
+  const createBtn = document.getElementById("create-btn") as HTMLButtonElement;
+  const generateBtn = document.getElementById(
+    "generate-btn",
+  ) as HTMLButtonElement;
+  const resetBtn = document.getElementById("reset-btn") as HTMLButtonElement;
+  const raceAllBtn = document.getElementById(
+    "race-all-btn",
+  ) as HTMLButtonElement;
+  const raceResultEl = document.getElementById("race-result") as HTMLElement;
+  const preview = document.getElementById("preview")!;
   preview.innerHTML = carIcon(colorInput.value);
 
-  const winnerPreview = document.getElementById('winner-preview') as HTMLElement;
-  const winnerText = document.getElementById('winner-text') as HTMLElement;
-  const closeBtn = winnerPreview.querySelector('.close-btn') as HTMLElement;
-  closeBtn.addEventListener('click', () => winnerPreview.classList.remove('show'));
+  const winnerPreview = document.getElementById(
+    "winner-preview",
+  ) as HTMLElement;
+  const winnerText = document.getElementById("winner-text") as HTMLElement;
+  const closeBtn = winnerPreview.querySelector(".close-btn") as HTMLElement;
+  closeBtn.addEventListener("click", () =>
+    winnerPreview.classList.remove("show"),
+  );
 
-  colorInput.addEventListener('input', () => {
+  colorInput.addEventListener("input", () => {
     preview.innerHTML = carIcon(colorInput.value);
   });
 
-  createBtn.addEventListener('click', async () => {
+  createBtn.addEventListener("click", async () => {
     if (!nameInput.value) return;
     reset();
     await createCar({ name: nameInput.value, color: colorInput.value });
     loadCars();
   });
 
-  generateBtn.addEventListener('click', async () => {
+  generateBtn.addEventListener("click", async () => {
     reset();
     generateBtn.disabled = true;
     await CarGenerator.batchCreate(100);
@@ -209,72 +244,102 @@ export function renderGarage(): void {
   });
 
   resetBtn.disabled = true;
-  resetBtn.addEventListener('click', () => {
+  resetBtn.addEventListener("click", () => {
     reset();
   });
 
   async function loadCars() {
     reset();
     const { data, totalCount } = await getCars(page, limit);
-    carList.innerHTML = data.map((car) => renderCarItem(car)).join('');
-    carList.querySelectorAll('.car-item').forEach((el) => el.classList.add('fade-in'));
+    carList.innerHTML = data.map((car) => renderCarItem(car)).join("");
+    carList
+      .querySelectorAll(".car-item")
+      .forEach((el) => el.classList.add("fade-in"));
     pageNum.textContent = `#${page}`;
     prevBtn.disabled = page === 1;
-    nextBtn.disabled = totalCount !== undefined ? page * limit >= totalCount : false;
+    nextBtn.disabled =
+      totalCount !== undefined ? page * limit >= totalCount : false;
 
-    carList.querySelectorAll('.delete-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const id = Number((e.currentTarget as HTMLElement).closest('.car-item')!.getAttribute('data-id'));
-        const card = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
-        card.classList.add('fade-out');
-        card.addEventListener('animationend', async () => {
-          await deleteCar(id);
-          loadCars();
-        }, { once: true });
+    carList.querySelectorAll(".delete-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = Number(
+          (e.currentTarget as HTMLElement)
+            .closest(".car-item")!
+            .getAttribute("data-id"),
+        );
+        const card = (e.currentTarget as HTMLElement).closest(
+          ".car-item",
+        ) as HTMLElement;
+        card.classList.add("fade-out");
+        card.addEventListener(
+          "animationend",
+          async () => {
+            await deleteCar(id);
+            loadCars();
+          },
+          { once: true },
+        );
       });
     });
 
-    carList.querySelectorAll('.edit-btn').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        const li = (e.currentTarget as HTMLElement).closest('.car-item')!;
-        const id = Number(li.getAttribute('data-id'));
+    carList.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        const li = (e.currentTarget as HTMLElement).closest(".car-item")!;
+        const id = Number(li.getAttribute("data-id"));
         const car = await getCar(id);
         li.innerHTML = renderEditDialog(car);
-        const editName = document.getElementById(`edit-name-${id}`) as HTMLInputElement;
-        const editColor = document.getElementById(`edit-color-${id}`) as HTMLInputElement;
-        const saveBtn = document.getElementById(`save-${id}`) as HTMLButtonElement;
-        const cancelBtn = document.getElementById(`cancel-${id}`) as HTMLButtonElement;
+        const editName = document.getElementById(
+          `edit-name-${id}`,
+        ) as HTMLInputElement;
+        const editColor = document.getElementById(
+          `edit-color-${id}`,
+        ) as HTMLInputElement;
+        const saveBtn = document.getElementById(
+          `save-${id}`,
+        ) as HTMLButtonElement;
+        const cancelBtn = document.getElementById(
+          `cancel-${id}`,
+        ) as HTMLButtonElement;
         const previewEl = document.getElementById(`preview-${id}`)!;
-        editColor.addEventListener('input', () => {
+        editColor.addEventListener("input", () => {
           previewEl.innerHTML = carIcon(editColor.value);
         });
-        saveBtn.addEventListener('click', async () => {
+        saveBtn.addEventListener("click", async () => {
           await updateCar(id, { name: editName.value, color: editColor.value });
           loadCars();
         });
-        cancelBtn.addEventListener('click', () => loadCars());
+        cancelBtn.addEventListener("click", () => loadCars());
       });
     });
 
-    (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach((item) => {
-      const id = Number(item.getAttribute('data-id'));
-      setCarButtons(item, runningCars.has(id));
-    });
+    (carList.querySelectorAll(".car-item") as NodeListOf<HTMLElement>).forEach(
+      (item) => {
+        const id = Number(item.getAttribute("data-id"));
+        setCarButtons(item, runningCars.has(id));
+      },
+    );
 
-    carList.querySelectorAll('.start-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
+    carList.querySelectorAll(".start-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const item = (e.currentTarget as HTMLElement).closest(
+          ".car-item",
+        ) as HTMLElement;
         startCar(item).catch(() => {});
         raceAllBtn.disabled = true;
         resetBtn.disabled = false;
       });
     });
-    carList.querySelectorAll('.stop-btn').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
-        const id = Number(item.getAttribute('data-id'));
+    carList.querySelectorAll(".stop-btn").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        const item = (e.currentTarget as HTMLElement).closest(
+          ".car-item",
+        ) as HTMLElement;
+        const id = Number(item.getAttribute("data-id"));
         const ctrl = driveControllers.get(id);
-        if (ctrl) { ctrl.abort(); driveControllers.delete(id); }
+        if (ctrl) {
+          ctrl.abort();
+          driveControllers.delete(id);
+        }
         stopEngine(id);
         runningCars.delete(id);
         if (runningCars.size === 0) {
@@ -282,47 +347,69 @@ export function renderGarage(): void {
           resetBtn.disabled = true;
         }
         setCarButtons(item, false);
-        const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-        icon.style.transition = '';
-        icon.style.transform = '';
+        const icon = item.querySelector(".car-icon-wrapper") as HTMLElement;
+        icon.style.transition = "";
+        icon.style.transform = "";
       });
     });
   }
 
-  nameInput.addEventListener('input', () => sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value })));
-  colorInput.addEventListener('input', () => sessionStorage.setItem(FORM_KEY, JSON.stringify({ name: nameInput.value, color: colorInput.value })));
+  nameInput.addEventListener("input", () =>
+    sessionStorage.setItem(
+      FORM_KEY,
+      JSON.stringify({ name: nameInput.value, color: colorInput.value }),
+    ),
+  );
+  colorInput.addEventListener("input", () =>
+    sessionStorage.setItem(
+      FORM_KEY,
+      JSON.stringify({ name: nameInput.value, color: colorInput.value }),
+    ),
+  );
 
-  prevBtn.addEventListener('click', () => {
-    if (page > 1) { page--; loadCars(); }
+  prevBtn.addEventListener("click", () => {
+    if (page > 1) {
+      page--;
+      loadCars();
+    }
     sessionStorage.setItem(PAGE_KEY, page.toString());
   });
-  nextBtn.addEventListener('click', () => {
-    page++; loadCars();
+  nextBtn.addEventListener("click", () => {
+    page++;
+    loadCars();
     sessionStorage.setItem(PAGE_KEY, page.toString());
   });
   loadCars();
 
-  raceAllBtn.addEventListener('click', () => {
+  raceAllBtn.addEventListener("click", () => {
     raceEnded = false;
-    raceResultEl.textContent = '';
+    raceResultEl.textContent = "";
     raceAllBtn.disabled = true;
 
-    const items = Array.from(carList.querySelectorAll('.car-item')) as HTMLElement[];
+    const items = Array.from(
+      carList.querySelectorAll(".car-item"),
+    ) as HTMLElement[];
     const startPromises = items.map((item) => {
-      const id = Number(item.getAttribute('data-id'));
-      if (runningCars.has(id)) return Promise.resolve({ velocity: 0, distance: 0, id });
+      const id = Number(item.getAttribute("data-id"));
+      if (runningCars.has(id))
+        return Promise.resolve({ velocity: 0, distance: 0, id });
       return startCar(item).then(({ velocity, distance, id }) => {
         const timeSec = distance / (velocity * 1000);
-        const iconEl = item.querySelector('.car-icon-wrapper') as HTMLElement;
-        iconEl.addEventListener('transitionend', () => {
-          if (!raceEnded) {
-            raceEnded = true;
-            const winner = (item.querySelector('.card-title') as HTMLElement).textContent;
-            winnerText.textContent = `Winner: ${winner} in ${timeSec.toFixed(2)}s`;
-            winnerPreview.classList.add('show');
-            recordWinner(id, timeSec);
-          }
-        }, { once: true });
+        const iconEl = item.querySelector(".car-icon-wrapper") as HTMLElement;
+        iconEl.addEventListener(
+          "transitionend",
+          () => {
+            if (!raceEnded) {
+              raceEnded = true;
+              const winner = (item.querySelector(".card-title") as HTMLElement)
+                .textContent;
+              winnerText.textContent = `Winner: ${winner} in ${timeSec.toFixed(2)}s`;
+              winnerPreview.classList.add("show");
+              recordWinner(id, timeSec);
+            }
+          },
+          { once: true },
+        );
         return { velocity, distance, id };
       });
     });

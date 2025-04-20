@@ -4,7 +4,7 @@ export interface ViewsMap {
 }
 
 let routeMap: ViewsMap;
-let currentView: string = 'garage';
+let currentView: string = "garage";
 
 export function initRouter(map: ViewsMap): void {
   routeMap = map;
@@ -20,7 +20,9 @@ function applyRoute(): void {
   const viewName = currentView;
   const handler = routeMap[viewName];
   if (handler) handler();
-  document.querySelectorAll('.nav-link').forEach((el) => el.classList.remove('active'));
+  document
+    .querySelectorAll(".nav-link")
+    .forEach((el) => el.classList.remove("active"));
   const activeLink = document.getElementById(`nav-${viewName}`);
-  activeLink?.classList.add('active');
+  activeLink?.classList.add("active");
 }

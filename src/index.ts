@@ -1,8 +1,8 @@
-import 'bootstrap/dist/css/bootstrap.min.css';
-import './style.css';
-import { initRouter, navigate } from './router';
-import { renderGarage } from './views/GarageView';
-import { renderWinners } from './views/WinnersView';
+import "bootstrap/dist/css/bootstrap.min.css";
+import "./style.css";
+import { initRouter, navigate } from "./router";
+import { renderGarage } from "./views/GarageView";
+import { renderWinners } from "./views/WinnersView";
 
 function setupNav(): void {
   const navHtml = `
@@ -24,20 +24,32 @@ function setupNav(): void {
     </nav>
   `;
 
-  document.getElementById('nav-container')!.insertAdjacentHTML('afterbegin', navHtml);
-  document.getElementById('nav-garage')!.addEventListener('click', (e) => { e.preventDefault(); navigate('garage'); });
-  document.getElementById('nav-winners')!.addEventListener('click', (e) => { e.preventDefault(); navigate('winners'); });
-  const darkToggle = document.getElementById('dark-toggle') as HTMLButtonElement;
-  const isDark = sessionStorage.getItem('dark') === 'true';
+  document
+    .getElementById("nav-container")!
+    .insertAdjacentHTML("afterbegin", navHtml);
+  document.getElementById("nav-garage")!.addEventListener("click", (e) => {
+    e.preventDefault();
+    navigate("garage");
+  });
+  document.getElementById("nav-winners")!.addEventListener("click", (e) => {
+    e.preventDefault();
+    navigate("winners");
+  });
+  const darkToggle = document.getElementById(
+    "dark-toggle",
+  ) as HTMLButtonElement;
+  const isDark = sessionStorage.getItem("dark") === "true";
   if (isDark) {
-    document.body.classList.add('dark-mode');
-    darkToggle.textContent = '🌙';
+    document.body.classList.add("dark-mode");
+    darkToggle.textContent = "🌙";
   }
-  darkToggle.addEventListener('click', () => {
-    const dark = document.body.classList.toggle('dark-mode');
-    sessionStorage.setItem('dark', dark.toString());
-    darkToggle.textContent = dark ? '🌙' : '☀️';
-    document.querySelector('#winners-table table')?.classList.toggle('table-dark');
+  darkToggle.addEventListener("click", () => {
+    const dark = document.body.classList.toggle("dark-mode");
+    sessionStorage.setItem("dark", dark.toString());
+    darkToggle.textContent = dark ? "🌙" : "☀️";
+    document
+      .querySelector("#winners-table table")
+      ?.classList.toggle("table-dark");
   });
 }
 
