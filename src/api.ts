@@ -20,7 +20,7 @@ export interface Winner {
 async function request<T>(
   path: string,
   options?: RequestInit
-): Promise<{ data: T; headers: Headers }> {
+): Promise<{ data: T ; headers: Headers }> {
   const res = await fetch(`${BASE_URL}${path}`, options);
   if (!res.ok) {
     throw new Error(await res.text());
@@ -78,7 +78,7 @@ export async function updateCar(
 }
 
 export async function deleteCar(id: number): Promise<void> {
-  await Promise.all([
+  await Promise.allSettled([
     deleteWinner(id),
     request<{}>(`/garage/${id}`, { method: 'DELETE' })
   ]);
@@ -135,8 +135,12 @@ export async function getWinners(
 }
 
 export async function getWinner(id: number): Promise<Winner> {
-  const { data } = await request<Winner>(`/winners/${id}`);
-  return data;
+  try {
+    const { data } = await request<Winner>(`/winners/${id}`);
+    return data;
+  } catch {
+    throw new Error('Winner not found');
+  }
 }
 
 export async function createWinner(
@@ -169,5 +173,12 @@ export async function updateWinner(
 }
 
 export async function deleteWinner(id: number): Promise<void> {
+  try {
+    await getWinner(id);
+  } catch {
+    console.log('Winner not found');
+    return;
+  }
+
   await request<{}>(`/winners/${id}`, { method: 'DELETE' });
 }
