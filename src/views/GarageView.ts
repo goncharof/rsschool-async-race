@@ -63,11 +63,11 @@ function renderEditDialog(car: Car): string {
 
 function animateCar(item: HTMLElement, velocity: number, distance: number): void {
   const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
-  const finish = item.querySelector('.finish-flag') as HTMLElement;
-  if (!icon || !finish) return;
+  if (!icon) return;
   const iconRect = icon.getBoundingClientRect();
-  const finishRect = finish.getBoundingClientRect();
-  const dx = finishRect.left - iconRect.left - iconRect.width;
+  const containerRect = item.getBoundingClientRect();
+  // move to the right inner edge of the card container
+  const dx = containerRect.right - iconRect.left - iconRect.width;
   const durationMs = distance / velocity;
   icon.style.transition = `transform ${durationMs}ms linear`;
   icon.style.transform = `translateX(${dx}px)`;
