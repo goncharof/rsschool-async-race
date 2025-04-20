@@ -1,0 +1,27 @@
+.navbar-brand {
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+
+.nav-link.active {
+  font-weight: bold;
+  color: #fff;
+}
+
+#nav-container .navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Nav item styling */
+.nav-pills .nav-link {
+  margin-right: 0.5rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s ease;
+}
+.nav-pills .nav-link:hover {
+  background-color: #e9ecef;
+}
+.nav-pills .nav-link.active {
+  background-color: #0d6efd;
+  color: #fff;
+}
