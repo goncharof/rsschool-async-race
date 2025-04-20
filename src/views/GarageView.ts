@@ -6,7 +6,6 @@ import { CarGenerator } from '../utils/CarGenerator';
 
 const PAGE_KEY = 'garagePage';
 const FORM_KEY = 'garageForm';
-const DARK_KEY = 'garageDarkMode';
 interface GarageFormState { name?: string; color?: string; }
 
 type Car = { id: number; name: string; color: string };
@@ -19,7 +18,6 @@ function renderControls(initialColor: string = '#000000'): string {
       <input id="car-color" type="color" value="${initialColor}" class="form-control-color color-picker flex-shrink-0 me-2">
       <button id="create-btn" class="btn btn-success btn-sm flex-shrink-0 me-2 text-nowrap">Create</button>
       <button id="generate-btn" class="btn btn-secondary btn-sm flex-shrink-0 text-nowrap">Generate 100</button>
-      <button id="dark-toggle" class="btn btn-secondary btn-sm flex-shrink-0 text-nowrap">Dark Mode</button>
       <button id="reset-btn" class="btn btn-warning btn-sm flex-shrink-0 text-nowrap">Reset Race</button>
       <button id="race-all-btn" class="btn btn-info btn-sm flex-shrink-0 text-nowrap">Race All</button>
       <span id="race-result" class="badge bg-success text-white ms-3"></span>
@@ -141,6 +139,8 @@ export function renderGarage(): void {
     resetBtn.disabled = true;
     (carList.querySelectorAll('.car-item') as NodeListOf<HTMLElement>).forEach(item => {
       const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+      console.log(icon);
+      
       icon.style.transition = '';
       icon.style.transform = '';
       setCarButtons(item, false);
@@ -296,19 +296,6 @@ export function renderGarage(): void {
     sessionStorage.setItem(PAGE_KEY, page.toString());
   });
   loadCars();
-
-  const darkToggle = document.getElementById('dark-toggle') as HTMLButtonElement;
-  const garageContainer = document.getElementById('garage-container') as HTMLElement;
-  // restore dark mode state
-  if (sessionStorage.getItem(DARK_KEY) === 'true') {
-    garageContainer.classList.add('dark-mode');
-    darkToggle.textContent = 'Light Mode';
-  }
-  darkToggle.addEventListener('click', () => {
-    const isDark = garageContainer.classList.toggle('dark-mode');
-    darkToggle.textContent = isDark ? 'Light Mode' : 'Dark Mode';
-    sessionStorage.setItem(DARK_KEY, isDark.toString());
-  });
 
   raceAllBtn.addEventListener('click', () => {
     raceEnded = false;

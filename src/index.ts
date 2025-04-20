@@ -6,10 +6,10 @@ import { renderWinners } from './views/WinnersView';
 
 function setupNav(): void {
   const navHtml = `
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav class="navbar navbar-expand-lg navbar-light">
       <div class="container-fluid">
         <a class="navbar-brand" href="#">Async Race</a>
-        <div>
+        <div class="d-flex align-items-center">
           <ul class="nav nav-pills">
             <li class="nav-item">
               <a href="#/garage" id="nav-garage" class="nav-link">Garage</a>
@@ -18,6 +18,7 @@ function setupNav(): void {
               <a href="#/winners" id="nav-winners" class="nav-link">Winners</a>
             </li>
           </ul>
+          <button id="dark-toggle" class="btn btn-outline-secondary btn-sm ms-3">☀️</button>
         </div>
       </div>
     </nav>
@@ -26,6 +27,18 @@ function setupNav(): void {
   document.getElementById('nav-container')!.insertAdjacentHTML('afterbegin', navHtml);
   document.getElementById('nav-garage')!.addEventListener('click', () => navigate('garage'));
   document.getElementById('nav-winners')!.addEventListener('click', () => navigate('winners'));
+  const darkToggle = document.getElementById('dark-toggle') as HTMLButtonElement;
+  const isDark = sessionStorage.getItem('dark') === 'true';
+  if (isDark) {
+    document.body.classList.add('dark-mode');
+    darkToggle.textContent = '🌙';
+  }
+  darkToggle.addEventListener('click', () => {
+    const dark = document.body.classList.toggle('dark-mode');
+    sessionStorage.setItem('dark', dark.toString());
+    darkToggle.textContent = dark ? '🌙' : '☀️';
+    document.querySelector('#winners-table table')?.classList.toggle('table-dark');
+  });
 }
 
 function main(): void {

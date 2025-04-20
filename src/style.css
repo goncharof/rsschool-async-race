@@ -62,16 +62,38 @@
   animation: fadeOut 0.3s forwards;
 }
 
-#garage-container.dark-mode {
+.dark-mode #garage-container {
   background-color: #212529 !important;
   color: #fff;
 }
-#garage-container.dark-mode .bg-light {
+.dark-mode #garage-container .bg-light {
   background-color: #343a40 !important;
   color: #fff !important;
 }
-#garage-container.dark-mode .badge-info {
+.dark-mode .badge-info {
   background-color: #0dcaf0 !important;
+}
+body.dark-mode {
+  background-color: #212529 !important;
+  color: #fff;
+}
+.dark-mode .table {
+  background-color: #343a40 !important;
+  color: #fff !important;
+}
+.dark-mode .table thead th {
+  background-color: #495057 !important;
+  color: #fff !important;
+}
+.dark-mode .table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: #2c2f33 !important;
+}
+.dark-mode .table-striped > tbody > tr:nth-of-type(even) {
+  background-color: #343a40 !important;
+}
+.dark-mode .table th,
+.dark-mode .table td {
+  border-color: #495057 !important;
 }
 .finish-flag::after {
   font-size: 1.25rem;
@@ -91,6 +113,7 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   z-index: 1050;
   display: none;
+  color: #212529;
 }
 .winner-preview.show {
   display: flex;

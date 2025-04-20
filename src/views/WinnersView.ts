@@ -95,8 +95,10 @@ export function renderWinners(): void {
         `;
       }).join('');
 
+      const isDarkMode = document.body.classList.contains('dark-mode');
+      const tableClass = 'table table-striped' + (isDarkMode ? ' table-dark' : '');
       tableContainer.innerHTML = `
-        <table class="table table-striped">
+        <table class="${tableClass}">
           <thead>
             <tr><th>#</th><th>Image</th><th>Name</th><th>Wins</th><th>Best Time</th></tr>
           </thead>
