@@ -76,6 +76,7 @@ export function renderGarage(): void {
   const root = document.getElementById('view');
   if (!root) return;
 
+  const runningCars = new Set<number>();
   const limit = 7;
   let page = 1;
 
@@ -158,19 +159,45 @@ export function renderGarage(): void {
       });
     });
 
+    carList.querySelectorAll('.car-item').forEach(item => {
+      const id = Number(item.getAttribute('data-id'));
+      const startBtn = item.querySelector('.start-btn') as HTMLButtonElement;
+      const stopBtn = item.querySelector('.stop-btn') as HTMLButtonElement;
+      startBtn.disabled = runningCars.has(id);
+      stopBtn.disabled = !runningCars.has(id);
+    });
+
     carList.querySelectorAll('.start-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
         const id = Number(item.getAttribute('data-id'));
+        if (runningCars.has(id)) return;
+        runningCars.add(id);
+        (item.querySelector('.start-btn') as HTMLButtonElement).disabled = true;
+        (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = false;
         const { velocity, distance } = await startEngine(id);
         animateCar(item, velocity, distance);
-        // await driveEngine(id);
+        driveEngine(id).catch((error) => {
+          if(error.message === "Car has been stopped suddenly. It's engine was broken down.") {
+            const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+            const transform = getComputedStyle(icon).transform;
+            icon.style.transition = '';
+            icon.style.transform = transform;
+          }
+        });
       });
     });
     carList.querySelectorAll('.stop-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
-        const id = Number((e.currentTarget as HTMLElement).closest('.car-item')!.getAttribute('data-id'));
+        const item = (e.currentTarget as HTMLElement).closest('.car-item') as HTMLElement;
+        const id = Number(item.getAttribute('data-id'));
         await stopEngine(id);
+        runningCars.delete(id);
+        (item.querySelector('.start-btn') as HTMLButtonElement).disabled = false;
+        (item.querySelector('.stop-btn') as HTMLButtonElement).disabled = true;
+        const icon = item.querySelector('.car-icon-wrapper') as HTMLElement;
+        icon.style.transition = '';
+        icon.style.transform = '';
       });
     });
   }

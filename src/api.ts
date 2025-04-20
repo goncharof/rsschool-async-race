@@ -23,7 +23,7 @@ async function request<T>(
 ): Promise<{ data: T; headers: Headers }> {
   const res = await fetch(`${BASE_URL}${path}`, options);
   if (!res.ok) {
-    throw new Error(`API error ${res.status}: ${res.statusText}`);
+    throw new Error(await res.text());
   }
   const data = await res.json();
   return { data: data as T, headers: res.headers };
